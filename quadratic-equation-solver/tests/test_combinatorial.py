@@ -1,0 +1,33 @@
+import pytest
+from allpairspy import AllPairs
+
+from quadratic import QuadraticEquation, NonZeroCoeffiecientError
+
+parameters = [
+    [-1, 0, 1],
+    [-2, 0, 2],
+    [-2, 0, 2],
+]
+
+test_cases = list(AllPairs(parameters))
+
+@pytest.mark.parametrize("a,b,c", test_cases)
+def test_pairwise_quadratic(a, b, c):
+    if a == 0:
+        with pytest.raises(NonZeroCoeffiecientError):
+            QuadraticEquation(a, b, c)
+        return
+
+    equation = QuadraticEquation(a, b, c)
+    roots = equation.roots
+    discriminant = b**2 - 4*a*c
+
+    for root in roots:
+        assert abs(a * root**2 + b * root + c) < 1e-10,\
+        f"Every root does not satisfy the equation"
+
+    if discriminant == 0:
+        assert len(roots) == 1, f"Expected 1, but received {len(roots)}"
+    else:
+        assert len(roots) == 2, f"Expected 2, but received {len(roots)}"
+    
