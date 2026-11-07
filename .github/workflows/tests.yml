@@ -1,0 +1,16 @@
+name: Tests
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: pip install -r quadratic-equation-solver/requirements.txt pytest allpairspy
+      - run: python -m pytest tests -v
+        working-directory: quadratic-equation-solver
