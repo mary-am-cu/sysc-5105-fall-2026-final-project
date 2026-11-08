@@ -12,5 +12,11 @@ jobs:
           python-version: "3.11"
 
       - run: pip install -r quadratic-equation-solver/requirements.txt pytest allpairspy
-      - run: python -m pytest tests -v
+
+      - name: Test quadratic equation solver
+        run: python -m pytest tests -v
         working-directory: quadratic-equation-solver
+
+      - name: Test convert dates
+        run: python -m pytest tests -v
+        working-directory: convert-dates
