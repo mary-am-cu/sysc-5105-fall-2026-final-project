@@ -9,9 +9,9 @@ parameters = [
     [-2, 0, 2],
 ]
 
-test_cases = list(AllPairs(parameters))
+pairwise_cases = list(AllPairs(parameters))
 
-@pytest.mark.parametrize("a,b,c", test_cases)
+@pytest.mark.parametrize("a,b,c", pairwise_cases)
 def test_pairwise_quadratic(a, b, c):
     if a == 0:
         with pytest.raises(NonZeroCoeffiecientError):
