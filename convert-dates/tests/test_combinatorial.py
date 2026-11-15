@@ -49,7 +49,7 @@ time_pairwise_cases = list(AllPairs(time_parameters))
 @pytest.mark.parametrize("source,target,year,month,day", date_pairwise_cases)
 def test_pairwise_convert_dates(source, target, year, month, day):
     source_format = DateFormat(source)
-    source_text = get_date_string(source, year, month, day)
+    source_string = get_date_string(source, year, month, day)
 
     try:
         date = datetime.datetime(year, month, day)
@@ -57,7 +57,7 @@ def test_pairwise_convert_dates(source, target, year, month, day):
         if (month == 2 and (day > 28)) or\
            (month == 4 and (day > 30)):
             with pytest.raises(ValueError) as exc_info:
-                source_format.parse(source_text)
+                source_format.parse(source_string)
             assert str(exc_info.value) == "day is out of range for month"
             return
 
@@ -65,23 +65,23 @@ def test_pairwise_convert_dates(source, target, year, month, day):
         pytest.skip("Two-digit years support years 1970-2069")
     
     target_format = DateFormat(target)
-    target_text = get_date_string(target, year, month, day)
+    target_string = get_date_string(target, year, month, day)
 
-    assert source_format.parse(source_text) == date
-    assert source_format.parse(source_text) == target_format.parse(target_text)
+    assert source_format.parse(source_string) == date
+    assert source_format.parse(source_string) == target_format.parse(target_string)
 
 @pytest.mark.parametrize("source,target,hour,minute,second", time_pairwise_cases)
 def test_pairwise_convert_times(source, target, hour, minute, second):
     source_format = DateFormat(source)
-    source_text = get_time_string(source, hour, minute, second)
+    source_string = get_time_string(source, hour, minute, second)
 
     expected_minute = minute if "mm" in source else 0
     expected_second = second if "ss" in source else 0
 
     target_format = DateFormat(target)
-    target_text = get_time_string(target, hour, expected_minute, expected_second)
+    target_string = get_time_string(target, hour, expected_minute, expected_second)
 
     time = datetime.time(hour, expected_minute, expected_second)
 
-    assert source_format.parse(source_text).time() == time
-    assert target_format.format(source_format.parse(source_text)) == target_text
+    assert source_format.parse(source_string).time() == time
+    assert target_format.format(source_format.parse(source_string)) == target_string
