@@ -28,6 +28,7 @@ def test_pairwise_quadratic(a, b, c):
 
     if discriminant == 0:
         assert len(roots) == 1, f"Expected 1, but received {len(roots)}"
+        assert roots[0] == pytest.approx(-b / (2 * a))
     else:
         assert len(roots) == 2, f"Expected 2, but received {len(roots)}"
-    
+        assert sum(roots) == pytest.approx(-b / a)
