@@ -13,11 +13,11 @@ c = 0?              | C1: Yes, C2: N0
 ------------------------------------------------------------
 
 Constraints:
-- A1 is an [Error], test seperately. 
+- A1 is an [Error], test separately.
 - For A2:
  - C1 and B1 follows D2.
  - C1 and B2 follows D3.
- - B1 and C2 excludes D2.
+ - C2 and B1 excludes D2.
 
 Selection:
 - Covers all feasible combinations of non-error blocks (ACoC).
@@ -27,7 +27,7 @@ Selection:
 """
 
 blocks_values = [
-    pytest.param(0, 1, 0,           id="(A1, B2, C1, D3)"),
+    pytest.param(0, 1, 0,           id="(A1, B2, C1, D3)"), # [Error]
 
     pytest.param(1, 0, 0,           id="(A2, B1, C1, D2)"),
     pytest.param(-1, 0, 0,          id="(A2, B1, C1, D2)"),
