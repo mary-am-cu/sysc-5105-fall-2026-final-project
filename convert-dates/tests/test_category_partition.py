@@ -36,9 +36,10 @@ Constraints:
 - Assess numeric components only after format matching succeeds.
 
 Selection:
-- Cover all feasible non-error combinations within the date model and within the time model 
-  separately (ACoC).
-- Include boundary representatives and isolated error cases. 
+- Dates: cover all 18 feasible non-error frames (ACoC).
+- Times: cover all 3 feasible non-error frames (ACoC).
+  E1 (format matches) is implicit in each valid time frame.
+- Include extra boundary values within existing frames.
 
 """
 
@@ -73,19 +74,19 @@ date_cases = [
     pytest.param("12-31-9999", (9999, 12, 31),id="(A2, B2, C4, D4, E1)"),
 
     # [Errors] checks
-    pytest.param("02-01-0000", None,          id="(A1, N/A, C2, N/A, E1)"),
-    pytest.param("02-01-10000", None,         id="(A3, N/A, C2, N/A, E2)"),
+    pytest.param("02-01-0000", None,          id="A1 [Error]"),
+    pytest.param("02-01-10000", None,         id="A3 [Error]"),
 
-    pytest.param("00-01-1704", None,          id="(A2, B1, C1, N/A, E1)"),
-    pytest.param("13-01-1704", None,          id="(A2, B1, C5, N/A, E2)"),
+    pytest.param("00-01-1704", None,          id="C1 [Error]"),
+    pytest.param("13-01-1704", None,          id="C5 [Error]"),
 
-    pytest.param("08-00-2307", None,          id="(A2, B2, C4, D1, E1)"),
-    pytest.param("08-32-2307", None,          id="(A2, B2, C4, D5, E2)"),
-    pytest.param("04-31-2025", None,          id="(A2, B2, C3, D5, E1)"),
-    pytest.param("02-29-2025", None,          id="(A2, B2, C2, D5, E1)"),
-    pytest.param("02-30-2024", None,          id="(A2, B1, C2, D5, E1)"),
+    pytest.param("08-00-2307", None,          id="D1 [Error]"),
+    pytest.param("08-32-2307", None,          id="D5 [Error] - day 32"),
+    pytest.param("04-31-2025", None,          id="D5 [Error] - April 31"),
+    pytest.param("02-29-2025", None,          id="D5 [Error] - non-leap February 29"),
+    pytest.param("02-30-2024", None,          id="D5 [Error] - leap February 30"),
 
-    pytest.param("08/31/2307", None,          id="(A2, B2, C4, D4, E2)"),
+    pytest.param("08/31/2307", None,          id="E2 [Error] - wrong separator"),
 ]
 
 time_cases = [
@@ -103,20 +104,20 @@ time_cases = [
     pytest.param("hh:mm:sspm", "11:59:59pm", (23, 59, 59),  id="(F2, N/A, H2, I2, J2, K1)"),
 
     # [Errors] checks.
-    pytest.param("hh:mm:ss", "-1:30:30", None,              id="(F1, G1, N/A, I2, J2, N/A)"),
-    pytest.param("hh:mm:ss", "24:30:30", None,              id="(F1, G3, N/A, I2, J2, N/A)"),
+    pytest.param("hh:mm:ss", "-1:30:30", None,              id="G1 [Error]"),
+    pytest.param("hh:mm:ss", "24:30:30", None,              id="G3 [Error]"),
 
-    pytest.param("hh:mm:sspm", "-1:30:30am", None,          id="(F2, N/A, H1, I2, J2, K2)"),
-    pytest.param("hh:mm:sspm", "13:30:30am", None,          id="(F2, N/A, H3, I2, J2, K2)"),
+    pytest.param("hh:mm:sspm", "-1:30:30am", None,          id="H1 [Error]"),
+    pytest.param("hh:mm:sspm", "13:30:30am", None,          id="H3 [Error]"),
 
-    pytest.param("hh:mm:ss", "10:-1:30", None,              id="(F1, G2, N/A, I1, J2, N/A)"),
-    pytest.param("hh:mm:ss", "10:60:30", None,              id="(F1, G2, N/A, I3, J2, N/A)"),
+    pytest.param("hh:mm:ss", "10:-1:30", None,              id="I1 [Error]"),
+    pytest.param("hh:mm:ss", "10:60:30", None,              id="I3 [Error]"),
 
-    pytest.param("hh:mm:ss", "10:30:-1", None,              id="(F1, G2, N/A, I2, J1, N/A)"),
-    pytest.param("hh:mm:ss", "10:30:60", None,              id="(F1, G2, N/A, I2, J3, N/A)"),
+    pytest.param("hh:mm:ss", "10:30:-1", None,              id="J1 [Error]"),
+    pytest.param("hh:mm:ss", "10:30:60", None,              id="J3 [Error]"),
 
-    pytest.param("hh:mm:ss", "10-30-30", None,              id="(E2, F1, G2, N/A, I2, J2, N/A)"),
-    pytest.param("hh:mm:sspm", "03:30:30", None,            id="(E2, F2, N/A, H2, I2, J2, N/A)"),
+    pytest.param("hh:mm:ss", "10-30-30", None,              id="E2 [Error] - wrong separator"),
+    pytest.param("hh:mm:sspm", "03:30:30", None,            id="E2 [Error] - missing AM/PM"),
 ]
 
 @pytest.mark.parametrize("source_string,expected_parts", date_cases)
@@ -133,10 +134,14 @@ def test_category_partition_dates(source_string, expected_parts):
 
     source_parsed = source_format.parse(source_string)
 
+    iso_date = f"{year:04d}-{month:02d}-{day:02d}"
+    iso_parsed = DateFormat("YYYY-MM-DD").parse(iso_date)
+
     assert source_parsed == expected_date
-    assert DateFormat("YYYY-MM-DD").format(source_parsed) == (
-        f"{year:04d}-{month:02d}-{day:02d}"
-    )
+    assert DateFormat("YYYY-MM-DD").format(source_parsed) == iso_date
+    assert DateFormat("DD/MM/YYYY").format(iso_parsed) == (
+        f"{day:02d}/{month:02d}/{year:04d}")
+
 
 @pytest.mark.parametrize("source_spec,source_string,expected_parts", time_cases)
 def test_category_partition_times(source_spec, source_string, expected_parts):
@@ -158,4 +163,3 @@ def test_category_partition_times(source_spec, source_string, expected_parts):
         f"{hour:02d}:{minute:02d}:{second:02d}"
     assert DateFormat("hh:mm:sspm").format(source_parsed) == \
         f"{hour % 12 or 12:02d}:{minute:02d}:{second:02d}{'am' if hour < 12 else 'pm'}"
-
