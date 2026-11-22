@@ -7,8 +7,8 @@ from quadratic import QuadraticEquation, NonZeroCoeffiecientError
 Characteristics     |                 Blocks
 -----------------------------------------------------------
 a = 0?              | A1: Yes, A2: No
-b = 0?              | B1: Yes, B2: N0
-c = 0?              | C1: Yes, C2: N0
+b = 0?              | B1: Yes, B2: No
+c = 0?              | C1: Yes, C2: No
 (b*b - 4ac)         | D1: Negative, D2: Zero, D3: Positive
 ------------------------------------------------------------
 
@@ -27,13 +27,15 @@ Selection:
 """
 
 blocks_values = [
-    pytest.param(0, 1, 0,           id="(A1, B2, C1, D3)"), # [Error]
+    pytest.param(0, 1, 0,           id="A1 [Error]"),
 
     pytest.param(1, 0, 0,           id="(A2, B1, C1, D2)"),
     pytest.param(-1, 0, 0,          id="(A2, B1, C1, D2)"),
 
     pytest.param(1, 0, 1,           id="(A2, B1, C2, D1)"),
     pytest.param(-1, 0, -1,         id="(A2, B1, C2, D1)"),
+    pytest.param(-1e-10, 0, -1,     id="(A2, B1, C2, D1)"),
+    pytest.param(1e-10, 0, -1,      id="(A2, B1, C2, D3)"),
     pytest.param(-1, 0, 1,          id="(A2, B1, C2, D3)"),
     pytest.param(1, 0, -1,          id="(A2, B1, C2, D3)"),
 
@@ -72,9 +74,15 @@ def test_category_partition(a, b, c):
         f"Every root does not satisfy the equation"
 
     if discriminant == 0:
-        assert len(roots) == 1, f"Expected 1, but received {len(roots)}"
+        assert len(roots) == 1, f"Expected 1 root, but received {len(roots)}"
         assert roots[0] == pytest.approx(-b / (2 * a))
+        assert not isinstance(roots[0], complex)
     else:
-        assert len(roots) == 2, f"Expected 2, but received {len(roots)}"
+        assert len(roots) == 2, f"Expected 2 roots, but received {len(roots)}"
         assert sum(roots) == pytest.approx(-b / a)
-    
+        assert roots[0] != roots[1]
+
+        if discriminant < 0:
+            assert all(isinstance(root, complex) for root in roots)
+        else:
+            assert all(not isinstance(root, complex) for root in roots)
