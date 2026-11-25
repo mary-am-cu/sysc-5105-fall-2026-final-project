@@ -48,9 +48,9 @@ blocks_values = [
     pytest.param(1, -1, 1,          id="(A2, B2, C2, D1)"),
     pytest.param(-1, 1, -1,         id="(A2, B2, C2, D1)"),
     pytest.param(-1, -1, -1,        id="(A2, B2, C2, D1)"),
-    pytest.param(1, 2, 1 + (1e-10), id="(A2, B2, C2, D1)"),
-    pytest.param(1, 2, 1,           id="(A2, B2, C2, D2)"),
-    pytest.param(1, 2, 1 - (1e-10), id="(A2, B2, C2, D3)"),
+    pytest.param(4, 4, 1 + (1e-10), id="(A2, B2, C2, D1)"),
+    pytest.param(4, 4, 1,           id="(A2, B2, C2, D2)"),
+    pytest.param(4, 4, 1 - (1e-10), id="(A2, B2, C2, D3)"),
     pytest.param(1, 1, -1,          id="(A2, B2, C2, D3)"),
     pytest.param(-1, 1, 1,          id="(A2, B2, C2, D3)"),
     pytest.param(1, -1, -1,         id="(A2, B2, C2, D3)"),
@@ -61,8 +61,10 @@ blocks_values = [
 @pytest.mark.parametrize("a,b,c", blocks_values)
 def test_category_partition(a, b, c):
     if a == 0:
-        with pytest.raises(NonZeroCoeffiecientError):
+        with pytest.raises(NonZeroCoeffiecientError) as exc:
             QuadraticEquation(a, b, c)
+
+        assert str(exc.value) == "Coefficient 'a' must be non-zero."
         return
 
     equation = QuadraticEquation(a, b, c)

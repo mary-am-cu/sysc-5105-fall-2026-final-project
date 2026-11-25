@@ -14,8 +14,10 @@ pairwise_cases = list(AllPairs(parameters))
 @pytest.mark.parametrize("a,b,c", pairwise_cases)
 def test_pairwise_quadratic(a, b, c):
     if a == 0:
-        with pytest.raises(NonZeroCoeffiecientError):
+        with pytest.raises(NonZeroCoeffiecientError) as exc:
             QuadraticEquation(a, b, c)
+
+        assert str(exc.value) == "Coefficient 'a' must be non-zero."
         return
 
     equation = QuadraticEquation(a, b, c)
