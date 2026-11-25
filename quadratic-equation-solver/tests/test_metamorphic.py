@@ -1,7 +1,7 @@
 import pytest
 from itertools import permutations
 
-from quadratic import QuadraticEquation
+from quadratic import QuadraticEquation, NonZeroCoeffiecientError
 
 seeds = [
     pytest.param(1, -7, 12, id="two-real-positive-roots"),
@@ -49,7 +49,11 @@ def test_negating_b_negates_roots(a, b, c):
 @pytest.mark.parametrize("a,b,c", seeds)
 def test_swapping_a_and_c_scales_roots(a, b, c):
     if c == 0:
-        pytest.skip(" Coefficient 'c' must be non-zero.")
+        with pytest.raises(NonZeroCoeffiecientError) as exc:
+            QuadraticEquation(c, b, a)
+
+        assert str(exc.value) == "Coefficient 'a' must be non-zero."
+        return
 
     source = QuadraticEquation(a, b, c)
     transformed = QuadraticEquation(c, b, a)
