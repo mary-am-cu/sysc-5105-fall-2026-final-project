@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [quadratic-equation-solver]
+        case: [quadratic-equation-solver, convert-dates]
         technique: [combinatorial, category_partition, metamorphic]
 
     steps:

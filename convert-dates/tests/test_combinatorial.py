@@ -70,6 +70,12 @@ def test_pairwise_convert_dates(source, target, year, month, day):
     assert source_format.parse(source_string) == date
     assert source_format.parse(source_string) == target_format.parse(target_string)
 
+    invalid_string = f"{source_string}!"
+    with pytest.raises(ValueError) as exc:
+        source_format.parse(invalid_string)
+    assert str(exc.value) == f"date '{invalid_string}' does not match format '{source}'"
+    return
+
 @pytest.mark.parametrize("source,target,hour,minute,second", time_pairwise_cases)
 def test_pairwise_convert_times(source, target, hour, minute, second):
     source_format = DateFormat(source)

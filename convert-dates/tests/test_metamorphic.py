@@ -1,4 +1,5 @@
 import pytest
+import datetime
 
 from dateformat import DateFormat
 
@@ -78,3 +79,15 @@ def test_converting_12h_to_24h_preserves_time(hour, status):
     transformed = DateFormat("hh").parse(f"{converted_hour:02d}")
 
     assert source.time() == transformed.time()
+
+@pytest.mark.parametrize("year,month,day", date_seeds)
+def test_wrong_separator_is_rejected(year, month, day):
+    date_format = DateFormat("MM-DD-YYYY")
+    source = f"{month:02d}-{day:02d}-{year:04d}"
+    transformed = source.replace("-", "/", 1)
+
+    assert date_format.parse(source) == datetime.datetime(year, month, day)
+
+    with pytest.raises(ValueError) as exc:
+        date_format.parse(transformed)
+    assert str(exc.value) == f"date '{transformed}' does not match format 'MM-DD-YYYY'"

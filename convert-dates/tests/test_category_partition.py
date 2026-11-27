@@ -163,3 +163,27 @@ def test_category_partition_times(source_spec, source_string, expected_parts):
         f"{hour:02d}:{minute:02d}:{second:02d}"
     assert DateFormat("hh:mm:sspm").format(source_parsed) == \
         f"{hour % 12 or 12:02d}:{minute:02d}:{second:02d}{'am' if hour < 12 else 'pm'}"
+
+
+"""
+Characteristic  |          Blocks
+-----------------------------------------------
+Day             | L1: Ends in 1, excluding 11
+                | L2: Ends in 2, excluding 12
+                | L3: Ends in 3, excluding 13
+                | L4: All remaining days
+-----------------------------------------------
+"""
+day_cases = [
+    pytest.param(21, "21st", id="L1"),
+    pytest.param(22, "22nd", id="L2"),
+    pytest.param(23, "23rd", id="L3"),
+    pytest.param(24, "24th", id="L4"),
+]
+
+@pytest.mark.parametrize("day,expected", day_cases)
+def test_category_partition_day_suffix(day, expected):
+    source_format = DateFormat("DDst")
+
+    date = datetime.datetime(2026, 12, day)
+    assert source_format.format(date) == expected
