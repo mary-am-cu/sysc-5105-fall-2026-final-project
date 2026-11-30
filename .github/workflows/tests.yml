@@ -48,7 +48,43 @@ jobs:
         run: |
           sed -i "s|^pytest_add_cli_args_test_selection.*|pytest_add_cli_args_test_selection = [\"tests/test_${TECHNIQUE}.py\"]|" pyproject.toml
           python -m mutmut run
-          python -m mutmut results | sed -n 's/^ *\(.*\): survived$/\1/p' | xargs -r -n 1 python -m mutmut show
           python -m mutmut export-cicd-stats
           python -m mutmut badge --output mutation-score.json
           jq -rs --arg t "$TECHNIQUE" '"**\($t)** — Score **\(.[1].message)** · Killed \(.[0].killed) · Survived \(.[0].survived) · No tests \(.[0].no_tests) · Total \(.[0].total)"' mutants/mutmut-cicd-stats.json mutation-score.json >> "$GITHUB_STEP_SUMMARY"
+          python -m mutmut results | sed -n 's/^ *\(.*\): survived$/\1/p' | xargs -r -n 1 python -m mutmut show
+
+  coverage:
+    name: Coverage / ${{ matrix.case }} / ${{ matrix.technique }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [quadratic-equation-solver]
+        technique: [combinatorial, category_partition, metamorphic]
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - run: python -m pip install -r requirements.txt -r quadratic-equation-solver/requirements.txt
+
+      - name: Run branch coverage
+        working-directory: ${{ matrix.case }}
+        env:
+          TECHNIQUE: ${{ matrix.technique }}
+        run: |
+          python -m coverage run --branch --source=quadratic -m pytest tests/test_${TECHNIQUE}.py
+          python -m coverage html -d coverage-${TECHNIQUE}
+          python -m coverage json -o "coverage-${TECHNIQUE}.json"
+          jq -r --arg t "$TECHNIQUE" '"**\($t)** — Branch coverage: **\(.totals.percent_branches_covered_display)%** (\(.totals.covered_branches)/\(.totals.num_branches) branches)"' \
+          "coverage-${TECHNIQUE}.json" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage HTML
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.case }}-${{ matrix.technique }}
+          path: ${{ matrix.case }}/coverage-${{ matrix.technique }}/
+          if-no-files-found: error
