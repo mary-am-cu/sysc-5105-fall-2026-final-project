@@ -66,7 +66,7 @@ date_cases = [
     pytest.param("06-30-2010", (2010, 6, 30), id="(A2, B2, C3, D4, E1)"),
 
     pytest.param("08-01-2307", (2307, 8, 1),  id="(A2, B2, C4, D2, E1)"),
-    pytest.param("08-02-2307", (2307, 8, 2),  id="(A2, B2, C4, D3, E1)"),
+    pytest.param("08-02-1970", (1970, 8, 2),  id="(A2, B2, C4, D3, E1)"),
     pytest.param("08-31-2307", (2307, 8, 31), id="(A2, B2, C4, D4, E1)"),
 
     # Additional boundary checks
@@ -141,6 +141,10 @@ def test_category_partition_dates(source_string, expected_parts):
     assert DateFormat("YYYY-MM-DD").format(source_parsed) == iso_date
     assert DateFormat("DD/MM/YYYY").format(iso_parsed) == (
         f"{day:02d}/{month:02d}/{year:04d}")
+
+    if 1970 <= year <= 2069:
+        short_year_date = f"{month:02d}-{day:02d}-{year % 100:02d}"
+        assert DateFormat("MM-DD-YY").parse(short_year_date) == expected_date
 
 
 @pytest.mark.parametrize("source_spec,source_string,expected_parts", time_cases)

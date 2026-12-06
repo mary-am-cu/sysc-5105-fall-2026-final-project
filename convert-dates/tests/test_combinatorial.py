@@ -15,11 +15,11 @@ date_parameters = [
 
 
 time_parameters = [
-    ["hh:mm", "hh:mm:ss", "hhpm"],        # Source
-    ["hh:mm", "hh:mm:ss", "hhpm"],        # Target
-    [0,     5,      12,     16,     23],  # Hour
-    [0,     1,     59],                   # Minute
-    [0,     1,     59],                   # Second
+    ["hh:mm", "hh:mm:ss", "hhpm"],                        # Source
+    ["hh:mm", "hh:mm:ss", "hhpm", "hhPM", "hhPm"],        # Target
+    [0,     5,      12,     16,     23],                  # Hour
+    [0,     1,     59],                                   # Minute
+    [0,     1,     59],                                   # Second
 ]
 
 def get_date_string(format_str, year, month, day):
@@ -38,7 +38,9 @@ def get_time_string(format_str, hour, minute, second):
     formatted_time = {
       "hh:mm": f"{hour:02d}:{minute:02d}",
       "hh:mm:ss": f"{hour:02d}:{minute:02d}:{second:02d}",
-      "hhpm": f"{hour % 12 or 12:02d}{'am' if hour < 12 else 'pm'}"
+      "hhpm": f"{hour % 12 or 12:02d}{'am' if hour < 12 else 'pm'}",
+      "hhPM": f"{hour % 12 or 12:02d}{'AM' if hour < 12 else 'PM'}",
+      "hhPm": f"{hour % 12 or 12:02d}{'Am' if hour < 12 else 'Pm'}"
     }
 
     return formatted_time[format_str]

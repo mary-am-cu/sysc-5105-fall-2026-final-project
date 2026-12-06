@@ -60,7 +60,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: [quadratic-equation-solver]
+        case: [quadratic-equation-solver, convert-dates]
         technique: [combinatorial, category_partition, metamorphic]
 
     steps:
@@ -75,16 +75,17 @@ jobs:
         working-directory: ${{ matrix.case }}
         env:
           TECHNIQUE: ${{ matrix.technique }}
+          SOURCE_MODULE: ${{ matrix.case == 'convert-dates' && 'dateformat' || 'quadratic' }}
         run: |
-          python -m coverage run --branch --source=quadratic -m pytest tests/test_${TECHNIQUE}.py
-          python -m coverage html -d coverage-${TECHNIQUE}
-          python -m coverage json -o "coverage-${TECHNIQUE}.json"
+          python -m coverage run --branch --source="$SOURCE_MODULE" -m pytest tests/test_${TECHNIQUE}.py
+          python -m coverage html -d coverage-${{ matrix.case }}-${TECHNIQUE} "${SOURCE_MODULE}.py"
+          python -m coverage json -o "coverage-${{ matrix.case }}-${TECHNIQUE}.json" "${SOURCE_MODULE}.py"
           jq -r --arg t "$TECHNIQUE" '"**\($t)** — Branch coverage: **\(.totals.percent_branches_covered_display)%** (\(.totals.covered_branches)/\(.totals.num_branches) branches)"' \
-          "coverage-${TECHNIQUE}.json" >> "$GITHUB_STEP_SUMMARY"
+          "coverage-${{ matrix.case }}-${TECHNIQUE}.json" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage HTML
         uses: actions/upload-artifact@v7
         with:
           name: coverage-${{ matrix.case }}-${{ matrix.technique }}
-          path: ${{ matrix.case }}/coverage-${{ matrix.technique }}/
+          path: ${{ matrix.case }}/coverage-${{ matrix.case }}-${{ matrix.technique }}/
           if-no-files-found: error
