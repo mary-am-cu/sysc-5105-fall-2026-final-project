@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         case: [quadratic-equation-solver, convert-dates]
-        technique: [combinatorial, category_partition, metamorphic]
+        technique: [combinatorial, category_partition, metamorphic, combined]
 
     steps:
       - uses: actions/checkout@v6
@@ -46,7 +46,9 @@ jobs:
         env:
           TECHNIQUE: ${{ matrix.technique }}
         run: |
-          sed -i "s|^pytest_add_cli_args_test_selection.*|pytest_add_cli_args_test_selection = [\"tests/test_${TECHNIQUE}.py\"]|" pyproject.toml
+          if [[ "$TECHNIQUE" != "combined" ]]; then
+            sed -i "s|^pytest_add_cli_args_test_selection.*|pytest_add_cli_args_test_selection = [\"tests/test_${TECHNIQUE}.py\"]|" pyproject.toml
+          fi
           python -m mutmut run
           python -m mutmut export-cicd-stats
           python -m mutmut badge --output mutation-score.json
@@ -61,7 +63,7 @@ jobs:
       fail-fast: false
       matrix:
         case: [quadratic-equation-solver, convert-dates]
-        technique: [combinatorial, category_partition, metamorphic]
+        technique: [combinatorial, category_partition, metamorphic, combined]
 
     steps:
       - uses: actions/checkout@v6
@@ -77,7 +79,11 @@ jobs:
           TECHNIQUE: ${{ matrix.technique }}
           SOURCE_MODULE: ${{ matrix.case == 'convert-dates' && 'dateformat' || 'quadratic' }}
         run: |
-          python -m coverage run --branch --source="$SOURCE_MODULE" -m pytest tests/test_${TECHNIQUE}.py
+          test_target="tests/test_${TECHNIQUE}.py"
+          if [[ "$TECHNIQUE" == "combined" ]]; then
+            test_target="tests/"
+          fi
+          python -m coverage run --branch --source="$SOURCE_MODULE" -m pytest "$test_target"
           python -m coverage html -d coverage-${{ matrix.case }}-${TECHNIQUE} "${SOURCE_MODULE}.py"
           python -m coverage json -o "coverage-${{ matrix.case }}-${TECHNIQUE}.json" "${SOURCE_MODULE}.py"
           jq -r --arg t "$TECHNIQUE" '"**\($t)** — Branch coverage: **\(.totals.percent_branches_covered_display)%** (\(.totals.covered_branches)/\(.totals.num_branches) branches)"' \

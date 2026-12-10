@@ -48,3 +48,5 @@ is the duration printed in the pytest summary.
 | Date Converter | Improved | Pairwise | [CSV](convert-dates/improved/combinatorial/pytest.csv) |
 | Date Converter | Improved | Category Partition | [CSV](convert-dates/improved/category-partition/pytest.csv) |
 | Date Converter | Improved | Metamorphic | [CSV](convert-dates/improved/metamorphic/pytest.csv) |
+| Quadratic solver | Improved | Combined | [CSV](quadratic-equation-solver/improved/combined/pytest.csv) |
+| Date Converter | Improved | Combined | [CSV](convert-dates/improved/combined/pytest.csv) |
